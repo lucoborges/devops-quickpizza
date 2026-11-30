@@ -126,6 +126,8 @@ Datasource e dashboard são **provisionados** por arquivo, ou seja, sobem pronto
 
 Os dados ficam no volume `uptime_kuma_data`, então essa configuração persiste.
 
+**Evidências do Discord:** a equipe não tem acesso de leitura ao servidor do professor. Por isso, além da notificação com o webhook do professor, cadastramos no monitor uma segunda notificação ("Discord Equipe"), com o webhook de um servidor próprio da equipe. As duas são disparadas pelo mesmo evento, e os prints do canal da equipe comprovam o envio do alerta de queda e do de recuperação.
+
 > 🔒 **Segurança:** o webhook só existe no `.env` local (ignorado pelo Git) e no banco do Uptime Kuma (volume). Nos prints, esconda a URL do webhook.
 
 ## 6. Cenários de teste
@@ -210,7 +212,8 @@ Parâmetros opcionais: `-Jhost=localhost -Jport=3333 -Jusers=150 -Jloops=10`.
 | [09-jmeter-plano.png](evidencias/09-jmeter-plano.png) | plano JMeter: 150 usuários, ramp-up 15 s, 10 iterações |
 | [10-jmeter-resultado.png](evidencias/10-jmeter-resultado.png) | relatório JMeter: 4.500 amostras, 0% de erro |
 | [11-grafana-durante-carga.png](evidencias/11-grafana-durante-carga.png) | CPU, rede, req/s e latência durante a carga (~11:54) |
-| `12-discord-down.png` / `13-discord-up.png` | alertas recebidos no Discord (ver seção 5.5) |
+| [12-discord-down.png](evidencias/12-discord-down.png) | cenário 1: alerta "❌ QuickPizza went down" recebido no Discord (13:55:22) |
+| [13-discord-down-e-up.png](evidencias/13-discord-down-e-up.png) | cenário 2: alerta "✅ QuickPizza is up" recebido no Discord (13:56:16) |
 
 ## 8. Checklist
 - [ ] App acessível no navegador e `/health` → 200
