@@ -1,7 +1,8 @@
 # Projeto Final – DevOps Tools: QuickPizza + observabilidade
 
-**Disciplina:** DEVOPS Tools · **Professor:** Renato Sousa Botacim
-**Equipe / Turma / Data:** _preencher_
+**Disciplina:** DEVOPS Tools · **Professor:** Renato Sousa Botacim<br>
+**Equipe:** Ademar · Arthur Andrade · Lucas Borges<br>
+**Turma:** AN3TN / AN4TN · **Data:** 30/11/2026
 
 Ambiente que roda a aplicação **QuickPizza** em Docker e monitora tudo com **cAdvisor + Prometheus + Grafana**, além de **Uptime Kuma** com alertas no **Discord**. A carga é gerada pelo **Apache JMeter**.
 
