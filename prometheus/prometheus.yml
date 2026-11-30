@@ -1,0 +1,34 @@
+# Configuração do Prometheus
+global:
+  scrape_interval: 15s      # intervalo padrão de coleta
+  evaluation_interval: 15s
+
+scrape_configs:
+  # O próprio Prometheus
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # cAdvisor: CPU, memória, rede e estado de TODOS os containers
+  - job_name: cadvisor
+    scrape_interval: 5s     # mais frequente para ver o teste de carga em detalhe
+    static_configs:
+      - targets: ["cadvisor:8080"]
+    # No Docker Desktop recente o cAdvisor lê os containers via containerd, e o rótulo
+    # "name" vem com o ID do container. Aqui reescrevemos "name" com o nome curto da
+    # imagem (ex.: docker.io/library/quickpizza:1.0 -> quickpizza), deixando os
+    # painéis legíveis e as consultas simples: {name="quickpizza"}.
+    metric_relabel_configs:
+      - source_labels: [image]
+        regex: '(?:.+/)?([^/:]+)(?::[^/]*)?'
+        target_label: name
+        replacement: '$1'
+      - regex: container_label_com_docker_engine_bundle_path
+        action: labeldrop
+
+  # Métricas expostas pela própria aplicação (/metrics) + métrica "up"
+  - job_name: quickpizza
+    scrape_interval: 5s
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["quickpizza:3333"]

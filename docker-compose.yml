@@ -1,0 +1,110 @@
+# =============================================================================
+# Ambiente completo: aplicação + observabilidade
+#   docker compose up -d --build
+# =============================================================================
+name: devops-quickpizza
+
+services:
+  # ---------------- Aplicação ----------------
+  quickpizza:
+    build:
+      context: ./app
+    image: quickpizza:1.0
+    container_name: quickpizza
+    ports:
+      - "${APP_PORT:-3333}:3333"
+    environment:
+      QUICKPIZZA_LOG_LEVEL: ${QUICKPIZZA_LOG_LEVEL:-info}
+    # Limite exigido no enunciado: 1 CPU / 2 GB
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+    restart: unless-stopped
+    networks: [monitoring]
+
+  # ---------------- Coleta de métricas dos containers ----------------
+  cadvisor:
+    # v0.53+ é necessária no Docker Desktop recente (containerd image store)
+    image: ghcr.io/google/cadvisor:v0.53.0
+    container_name: cadvisor
+    privileged: true
+    pid: host          # necessário para ler a rede (/proc/<pid>/net/dev) de cada container
+    devices:
+      - /dev/kmsg
+    command:
+      - --housekeeping_interval=10s
+      # Docker Desktop recente guarda as imagens no containerd ("containerd image store"),
+      # e o coletor "docker" do cAdvisor não consegue ler isso. Então desligamos esse coletor
+      # (socket inexistente) e lemos os containers direto do containerd (namespace "moby" = Docker).
+      - --docker=unix:///nao-usar-docker.sock
+      - --containerd=/run/containerd/containerd.sock
+      - --containerd-namespace=moby
+      - --store_container_labels=true
+    volumes:
+      - /:/rootfs:ro
+      - /proc:/rootfs/proc:ro   # rede por container (lida de /rootfs/proc/<pid>/net/dev)
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks: [monitoring]
+
+  # ---------------- Banco de séries temporais ----------------
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-7d}
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on: [cadvisor, quickpizza]
+    restart: unless-stopped
+    networks: [monitoring]
+
+  # ---------------- Visualização ----------------
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+    restart: unless-stopped
+    networks: [monitoring]
+
+  # ---------------- Disponibilidade + alertas Discord ----------------
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    volumes:
+      - uptime_kuma_data:/app/data
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    networks: [monitoring]
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  grafana_data:
+  uptime_kuma_data:

@@ -1,0 +1,12 @@
+# Segredos
+.env
+*.env
+!.env.example
+
+# Enunciado do professor (contém o webhook do Discord em texto puro)
+*.docx
+
+# Resultados do JMeter
+jmeter/results/
+*.jtl
+jmeter.log
