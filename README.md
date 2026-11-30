@@ -197,16 +197,20 @@ Parâmetros opcionais: `-Jhost=localhost -Jport=3333 -Jusers=150 -Jloops=10`.
 **Conclusão / melhorias possíveis:** para suportar essa carga com p95 abaixo de 500 ms, seria preciso dar mais CPU ao container (por exemplo, `cpus: "2.0"`) ou escalar horizontalmente, com mais réplicas atrás de um balanceador. A memória pode continuar como está, ou até ser reduzida.
 
 ## 7. Evidências
-Salvar em `evidencias/`:
-1. `01-app-navegador.png`: QuickPizza em http://localhost:3333
-2. `02-compose-ps.png`: `docker compose ps`
-3. `03-prometheus-targets.png`: targets UP
-4. `04-grafana-dashboard.png`: dashboard em repouso
-5. `05-kuma-monitor.png`: configuração do monitor (sem webhook visível)
-6. `06-discord-down.png` / `07-discord-up.png`
-7. `08-kuma-historico.png`: eventos DOWN/UP
-8. `09-jmeter-plano.png` / `10-jmeter-resultado.png`
-9. `11-grafana-carga.png`: CPU/memória/rede durante o teste
+| Arquivo | O que comprova |
+|---|---|
+| [01-app-navegador.png](evidencias/01-app-navegador.png) | QuickPizza acessível em http://localhost:3333 |
+| [02-compose-ps.txt](evidencias/02-compose-ps.txt) | todos os serviços rodando via Compose (healthchecks OK) |
+| [03-prometheus-targets.png](evidencias/03-prometheus-targets.png) | Prometheus coletando cAdvisor, app e ele mesmo (UP) |
+| [04-grafana-dashboard.png](evidencias/04-grafana-dashboard.png) | dashboard próprio com CPU, memória, rede, estado, req/s e latência |
+| [05-kuma-monitor.png](evidencias/05-kuma-monitor.png) | monitor HTTP(s) em `/health`, intervalo de 20 s |
+| [06-cenario1-grafana-down.png](evidencias/06-cenario1-grafana-down.png) | cenário 1: `docker stop quickpizza` → status DOWN |
+| [07-cenario2-grafana-recuperacao.png](evidencias/07-cenario2-grafana-recuperacao.png) | cenário 2: `docker start quickpizza` → UP, contador de start zerado, faixa vermelha no estado |
+| [08-kuma-historico-down-up.png](evidencias/08-kuma-historico-down-up.png) | histórico do Kuma: Ligado → Desligado (11:42:38) → Ligado (11:43:31) |
+| [09-jmeter-plano.png](evidencias/09-jmeter-plano.png) | plano JMeter: 150 usuários, ramp-up 15 s, 10 iterações |
+| [10-jmeter-resultado.png](evidencias/10-jmeter-resultado.png) | relatório JMeter: 4.500 amostras, 0% de erro |
+| [11-grafana-durante-carga.png](evidencias/11-grafana-durante-carga.png) | CPU, rede, req/s e latência durante a carga (~11:54) |
+| `12-discord-down.png` / `13-discord-up.png` | alertas recebidos no Discord (ver seção 5.5) |
 
 ## 8. Checklist
 - [ ] App acessível no navegador e `/health` → 200
